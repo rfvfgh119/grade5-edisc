@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六號叔叔社會科期末素養模擬測驗-翰林五下</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .quiz-container {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            padding: 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .progress {
+            text-align: right;
+            color: #7f8c8d;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .context-box {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 1em;
+            border-left: 5px solid #3498db;
+        }
+        .context-title {
+            font-weight: bold;
+            color: #2980b9;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        .question-text {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .option-btn {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.05em;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #e2e6ea;
+            border-color: #ced4da;
+        }
+        .option-btn:disabled {
+            cursor: default;
+        }
+        .correct {
+            background: #d4edda !important;
+            border-color: #28a745 !important;
+            color: #155724;
+            font-weight: bold;
+        }
+        .wrong {
+            background: #f8d7da !important;
+            border-color: #dc3545 !important;
+            color: #721c24;
+        }
+        .explanation {
+            margin-top: 20px;
+            padding: 20px;
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            border-radius: 8px;
+            display: none;
+            white-space: pre-wrap; /* 讓 \n 可以正確換行 */
+            font-size: 0.95em;
+        }
+        .next-btn {
+            margin-top: 25px;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            display: none;
+            float: right;
+            font-weight: bold;
+        }
+        .next-btn:hover {
+            background: #2980b9;
+        }
+        .score-board {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .score-number {
+            font-size: 4em;
+            color: #e74c3c;
+            margin: 20px 0;
+        }
+        .retry-btn {
+            background: #2ecc71;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.2em;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        .retry-btn:hover {
+            background: #27ae60;
+        }
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container clearfix">
+    <h1>六號叔叔社會科期末素養模擬測驗-翰林五下</h1>
+    
+    <div id="quiz-content">
+        <div id="progress" class="progress"></div>
+        <div id="context" class="context-box"></div>
+        <div id="question" class="question-text"></div>
+        <div id="options" class="options"></div>
+        <div id="explanation" class="explanation"></div>
+        <button id="next-btn" class="next-btn" onclick="nextQuestion()">下一題 ➔</button>
+    </div>
+
+    <div id="result-screen" class="score-board" style="display: none;">
+        <h2>測驗結束！</h2>
+        <p>您的總分是：</p>
+        <div id="final-score" class="score-number">0</div>
+        <button class="retry-btn" onclick="location.reload()">再測驗一次</button>
+    </div>
+</div>
+
+<script>
+    // 完整 12 題題庫
+    const quizData = [
+        // 考點一
+        {
+            context: "<div class='context-title'>【考點一：公民參與與重大政策公投】</div>2025 年 8 月 23 日，臺灣舉辦了針對能源政策的全國性「核三延役公投」。此案由民間團體發起，經過連署達標後成案。公投的核心爭議在於：正方主張核能是能源安全與國安的基礎，能提供穩定低碳電力；反方則擔憂老舊核電廠的斷層風險，並強調「核廢料風險不應留給下一代」，呼籲加速發展再生能源。雖然最終投票結果因同意票未達「選舉人總數四分之一」法定門檻而不通過，但此事件引發了社會各界對國家能源政策、世代正義與環境永續的熱烈討論，充分展現了民眾透過選票直接參與國家施政方向的過程。",
+            question: "根據上述新聞，這次「核三延役公投」展現了民主政治中的哪一項核心價值？",
+            options: [
+                "(A) 人民透過直接投票決定國家重大政策",
+                "(B) 地方政府擁有獨立制定能源法規的權力",
+                "(C) 民間團體可直接干預立法院的法律審查",
+                "(D) 政府官員由公民直接選舉產生"
+            ],
+            correct: 0, // A
+            explanation: "正確解答：(A)\n\n選項詳解：\n(A) 正確。公民投票正是人民針對國家重大政策行使直接民權的具體表現。\n(B) 錯誤。核能政策屬於中央層級的全國性事務，非地方政府可獨立決定的權限。\n(C) 錯誤。公投是透過全體公民投票來決定政策，並非由單一民間團體干預立法機關。\n(D) 錯誤。公投是對「事」（重大政策）的表決，選舉才是對「人」（政府官員）的投票。"
+        },
+        {
+            context: "<div class='context-title'>【考點一：公民參與與重大政策公投】</div>同上題情境（核三延役公投案）。",
+            question: "關於這次公投結果「不通過」，根據我國《公民投票法》及新聞內容，最主要的原因為何？",
+            options: [
+                "(A) 投票當天發生重大天災導致投票率過低",
+                "(B) 同意票數未能超過選舉人總數的四分之一",
+                "(C) 總統行使否決權，退回了該項公投提案",
+                "(D) 中選會認定該提案違反憲法而宣告無效"
+            ],
+            correct: 1, // B
+            explanation: "正確解答：(B)\n\n選項詳解：\n(A) 錯誤。題幹中並未提及天災影響投票率。\n(B) 正確。我國《公民投票法》規定，公投案通過門檻為有效同意票多於不同意票，且同意票達投票權人總數的四分之一以上。\n(C) 錯誤。公投結果由民意決定，總統無權直接否決。\n(D) 錯誤。該提案已成案並投票，代表中選會已核准，並無違憲宣告。"
+        },
+        {
+            context: "<div class='context-title'>【考點一：公民參與與重大政策公投】</div>同上題情境（核三延役公投案）。",
+            question: "該公投中，反方強調「核廢料風險不應留給下一代」，這最符合下列哪一項公民社會的理念？",
+            options: [
+                "(A) 多元文化",
+                "(B) 世代正義",
+                "(C) 國際接軌",
+                "(D) 性別平權"
+            ],
+            correct: 1, // B
+            explanation: "正確解答：(B)\n\n選項詳解：\n(A) 錯誤。多元文化強調對不同族群的包容。\n(B) 正確。考量當下政策對未來子孫生存環境的影響，不讓下一代承擔當代造成的負面後果，正是「世代正義」的核心概念。\n(C) 錯誤。國際接軌指制度標準與世界同步。\n(D) 錯誤。性別平權強調不同性別間的平等。"
+        },
+        // 考點二
+        {
+            context: "<div class='context-title'>【考點二：歷史傷痕彌補與轉型正義】</div>2026 年，國家人權博物館在白色恐怖景美紀念園區舉辦了系列「人權講座」與特展，探討過去威權統治時期的歷史記憶。活動中不僅展出經解密的歷史檔案，政府也持續舉辦儀式，頒發「名譽回復證書」給當年遭受不當審判的政治受難者及其家屬。主辦單位表示，保留不義遺址與公開歷史真相，目的絕對不是為了製造社會對立，而是希望透過國家的反省、道歉與實質賠償，撫平受難者長久以來的歷史傷痕，並引導學生與大眾記取教訓，進而促進臺灣不同族群間的相互理解與和解。",
+            question: "新聞中政府頒發「名譽回復證書」給政治受難者，此舉最符合下列哪一項社會科學概念？",
+            options: [
+                "(A) 社會救助",
+                "(B) 轉型正義",
+                "(C) 地方自治",
+                "(D) 經濟發展"
+            ],
+            correct: 1, // B
+            explanation: "正確解答：(B)\n\n選項詳解：\n(A) 錯誤。社會救助是針對經濟弱勢者提供的基本生活保障。\n(B) 正確。轉型正義是指新興民主國家對過去威權體制下的國家暴力，進行真相調查、賠償及名譽回復的過程。\n(C) 錯誤。地方自治指地方政府自主管理地方事務。\n(D) 錯誤。經濟發展關注國家整體財富提升。"
+        },
+        {
+            context: "<div class='context-title'>【考點二：歷史傷痕彌補與轉型正義】</div>同上題情境（國家人權博物館特展）。",
+            question: "國家人權博物館舉辦特展並公開解密的歷史檔案，其最主要的社會意義為何？",
+            options: [
+                "(A) 增加政府稅收與提升周邊觀光收入",
+                "(B) 追討當年受難者家屬未繳清的罰金",
+                "(C) 透過還原歷史真相，促進社會反思與族群和解",
+                "(D) 協助現任政府宣傳其經濟與外交政績"
+            ],
+            correct: 2, // C
+            explanation: "正確解答：(C)\n\n選項詳解：\n(A) 錯誤。人權教育機構的核心目的在於教育與反思，而非營利。\n(B) 錯誤。轉型正義是國家向受難者賠償，而非追討罰金。\n(C) 正確。如同題幹所述，公開真相是為了讓大眾了解過去的錯誤，記取教訓並促進相互理解。\n(D) 錯誤。此舉是為了彌補歷史傷痕，與現任政府政績無關。"
+        },
+        {
+            context: "<div class='context-title'>【考點二：歷史傷痕彌補與轉型正義】</div>同上題情境（國家人權博物館特展）。",
+            question: "關於「轉型正義」機制的推動，下列敘述何者最正確？",
+            options: [
+                "(A) 僅針對二二八事件，不包含白色恐怖等其他時期的案件",
+                "(B) 核心目的在於以暴制暴，嚴厲報復過去的執法者",
+                "(C) 通常包含還原歷史真相、賠償受害者與設立紀念碑等措施",
+                "(D) 只要給予家屬金錢賠償，就不需要再公開當時的歷史檔案"
+            ],
+            correct: 2, // C
+            explanation: "正確解答：(C)\n\n選項詳解：\n(A) 錯誤。轉型正義涵蓋整個威權統治時期（包含二二八與戒嚴時期）。\n(B) 錯誤。強調釐清真相與和解，目的在防範重演，而非報復。\n(C) 正確。道歉、賠償、公布真相、回復名譽及設立紀念館皆為標準機制。\n(D) 錯誤。真相公開對於撫平傷痕與歷史定調具有不可替代的價值。"
+        },
+        // 考點三
+        {
+            context: "<div class='context-title'>【考點三：多元文化包容與宗教友善空間】</div>2026 年 3 月 22 日，臺北市大安森林公園迎來了盛大的「2026 臺北開齋節歡慶活動」。現場不僅邀請印尼知名歌手跨海演唱，還設置了超過 30 個穆斯林文化主題的「清真市集」，販售符合宗教規範的餐飲與特色手作。此外，觀傳局更首度攜手便利商店業者進駐「行動購物車」，提供友善餐食。主辦單位精心設計了「穆斯林友善城市成果展」，讓市民透過體驗土耳其浮水畫與伊斯蘭書法，深入了解在臺灣的移工與新住民文化。近年來，許多車站與公共場所也陸續增設祈禱室，充分展現臺灣社會對外來宗教的友善與尊重。",
+            question: "臺北市舉辦開齋節歡慶活動並設置清真市集，這最能展現臺灣社會的何種特質？",
+            options: [
+                "(A) 追求商業利益最大化",
+                "(B) 尊重與包容多元文化",
+                "(C) 強制同化外來新住民",
+                "(D) 限制特定宗教的發展"
+            ],
+            correct: 1, // B
+            explanation: "正確解答：(B)\n\n選項詳解：\n(A) 錯誤。核心價值在於文化交流與節慶同歡。\n(B) 正確。接納不同宗教的節慶並推廣其文化，正是落實社會包容與多元文化理念的具體行動。\n(C) 錯誤。提供專屬節慶空間是「尊重差異」，「強制同化」是逼迫放棄原有文化。\n(D) 錯誤。此活動是鼓勵與支持伊斯蘭文化的展現。"
+        },
+        {
+            context: "<div class='context-title'>【考點三：多元文化包容與宗教友善空間】</div>同上題情境（開齋節歡慶活動）。",
+            question: "新聞中提到的「清真市集」與友善餐食，主要是為了符合下列哪一宗教嚴格的飲食規範？",
+            options: [
+                "(A) 佛教",
+                "(B) 基督教",
+                "(C) 伊斯蘭教",
+                "(D) 印度教"
+            ],
+            correct: 2, // C
+            explanation: "正確解答：(C)\n\n選項詳解：\n(A) 錯誤。佛教多傾向素食。\n(B) 錯誤。基督教無清真此類的嚴格日常飲食認證。\n(C) 正確。「清真（Halal）」是伊斯蘭教（穆斯林）的專屬規範，規定了可食用的肉類處理方式及禁食豬肉與酒精。\n(D) 錯誤。印度教徒多不吃牛肉，但其規範不稱為清真。"
+        },
+        {
+            context: "<div class='context-title'>【考點三：多元文化包容與宗教友善空間】</div>同上題情境（開齋節歡慶活動）。",
+            question: "政府與民間積極在公共場所（如車站、遊樂園）增設「穆斯林祈禱室」，其最主要的功能與意義為何？",
+            options: [
+                "(A) 作為推廣臺灣傳統宗教儀式的體驗中心",
+                "(B) 滿足穆斯林每日需定時進行跪拜禮拜的宗教需求",
+                "(C) 提供外籍旅客長時間休息與過夜住宿的空間",
+                "(D) 為了區隔不同國籍的移工，便於集中管理"
+            ],
+            correct: 1, // B
+            explanation: "正確解答：(B)\n\n選項詳解：\n(A) 錯誤。祈禱室專為伊斯蘭教徒設立，非推廣臺灣傳統信仰。\n(B) 正確。穆斯林每日需朝麥加方向進行五次禮拜，增設祈禱室能實質解決在公共空間的不便。\n(C) 錯誤。祈禱室為神聖的短暫禮拜空間，不可作一般住宿使用。\n(D) 錯誤。設立目的是出於尊重與友善，絕非為了隔離。"
+        },
+        // 考點四
+        {
+            context: "<div class='context-title'>【考點四：勞動權益保障與國際接軌】</div>為了照顧基層勞工並接軌國際勞動權益趨勢，我國於 2026 年元旦起正式實施多項「勞動新制」。其中，每月最低工資調升至 29,500 元，時薪調升至 196 元，達成了連續十年調漲的紀錄。此外，勞動部也修正規則強化「病假權益」，明訂勞工一年內請合理天數的病假，雇主不得因此給予不利的人事考核處分，且扣發全勤獎金必須依比例計算，讓勞工不必在「健康」與「工作」間痛苦抉擇。在五一勞動節前夕，許多產業工會積極舉辦講座與遊行，協助勞工了解最新法規，確保自身在工時、工資與休假上的權益不受損害。",
+            question: "政府連年依法調漲「最低工資」（基本工資），其最主要的政策目的為何？",
+            options: [
+                "(A) 增加企業的營運成本，藉此淘汰缺乏競爭力的弱勢產業",
+                "(B) 保障基層勞工能維持基本生活所需，落實生存權保障",
+                "(C) 強制減少勞工的工作時數，推動週休三日制度",
+                "(D) 鼓勵國內雇主引進更多薪資成本較低廉的外籍勞工"
+            ],
+            correct: 1, // B
+            explanation: "正確解答：(B)\n\n選項詳解：\n(A) 錯誤。政策目的是保障勞工，而非惡意增加企業負擔。\n(B) 正確。最低工資的立法精神在於確保勞工即使處於弱勢議價地位，其勞動所得仍足以維持自身及家屬的基本生活。\n(C) 錯誤。規範的是「薪資下限」，工時須依賴勞基法其他規範。\n(D) 錯誤。外籍勞工同樣適用最低工資規範。"
+        },
+        {
+            context: "<div class='context-title'>【考點四：勞動權益保障與國際接軌】</div>同上題情境（實施勞動新制）。",
+            question: "新制中強化了「病假權益」，保障勞工生病時能安心休息而不受不當懲處。這項改變最能體現憲法中哪一種基本權利的落實？",
+            options: [
+                "(A) 參政權",
+                "(B) 社會權（勞動權）",
+                "(C) 自由權（隱私權）",
+                "(D) 財產權"
+            ],
+            correct: 1, // B
+            explanation: "正確解答：(B)\n\n選項詳解：\n(A) 錯誤。參政權指選舉、罷免等參與政治的權利。\n(B) 正確。保障勞工合理的休息、休假與健康權益，屬於現代國家積極保障人民生存與勞動條件的「社會權」範疇。\n(C) 錯誤。隱私權與請假規範無直接關係。\n(D) 錯誤。核心本質在於勞動條件的保障，而非單純財產權。"
+        },
+        {
+            context: "<div class='context-title'>【考點四：勞動權益保障與國際接軌】</div>同上題情境（實施勞動新制）。",
+            question: "新聞提到產業工會在五一勞動節前後積極運作。關於「工會」在現代社會中的功能，下列敘述何者最正確？",
+            options: [
+                "(A) 屬於國家立法機關，負責制定與修改全國性的勞動法律",
+                "(B) 作為民間團體，代表勞工與雇主進行集體協商，爭取並維護權益",
+                "(C) 屬於官方司法機關，專門負責審理與判決勞資糾紛案件",
+                "(D) 屬於企業的管理部門，負責將公司的年度盈餘分配給股東"
+            ],
+            correct: 1, // B
+            explanation: "正確解答：(B)\n\n選項詳解：\n(A) 錯誤。制定法律是立法院的職責。\n(B) 正確。工會是由勞工自發組織的民間團體，主要功能是團結勞工力量，與雇主爭取更佳的勞動條件。\n(C) 錯誤。審判糾紛屬於法院，工會無司法權。\n(D) 錯誤。工會代表勞方，非資方管理部門。"
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    const scorePerQuestion = 100 / quizData.length;
+
+    function loadQuestion() {
+        const q = quizData[currentQuestion];
+        
+        // 更新進度
+        document.getElementById('progress').innerText = `目前進度：第 ${currentQuestion + 1} 題 / 共 ${quizData.length} 題`;
+        
+        // 載入題幹與題目
+        document.getElementById('context').innerHTML = q.context;
+        document.getElementById('question').innerText = `${currentQuestion + 1}. ${q.question}`;
+        
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        // 生成選項按鈕
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            optionsDiv.appendChild(btn);
+        });
+
+        // 隱藏詳解與下一題按鈕
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('next-btn').style.display = 'none';
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+        const q = quizData[currentQuestion];
+        const allButtons = document.querySelectorAll('.option-btn');
+        
+        // 鎖定所有按鈕，禁止重複作答
+        allButtons.forEach(btn => btn.disabled = true);
+
+        // 判斷對錯並上色
+        if (selectedIndex === q.correct) {
+            btnElement.classList.add('correct');
+            score += scorePerQuestion;
+        } else {
+            btnElement.classList.add('wrong');
+            allButtons[q.correct].classList.add('correct');
+        }
+
+        // 顯示詳解
+        const expDiv = document.getElementById('explanation');
+        expDiv.innerText = q.explanation;
+        expDiv.style.display = 'block';
+        
+        // 顯示下一題或查看成績按鈕
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.innerText = (currentQuestion === quizData.length - 1) ? '查看總分 ➔' : '下一題 ➔';
+        nextBtn.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quiz-content').style.display = 'none';
+        
+        const resultScreen = document.getElementById('result-screen');
+        const finalScore = document.getElementById('final-score');
+        finalScore.innerText = Math.round(score);
+        
+        // 依分數給予不同顏色顯示
+        if(score >= 90) finalScore.style.color = '#2ecc71';
+        else if(score >= 60) finalScore.style.color = '#f39c12';
+        else finalScore.style.color = '#e74c3c';
+        
+        resultScreen.style.display = 'block';
+    }
+
+    // 初始化第一題
+    loadQuestion();
+</script>
+
+</body>
+</html>
